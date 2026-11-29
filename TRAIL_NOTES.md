@@ -13,7 +13,6 @@
 - 2026-10-31: Browser tests run one spec file per server so test traffic stays under the production limit of 300 requests a minute. Do not raise the production limit to fix test failures.
 - 2026-10-31: `apps/ai-runtime/codex_auth_file_store.mjs` is an unchanged copy of the canonical store in `one-offs/codex-auth-maker`. Change it there, then copy.
 - 2026-10-30: Default connections are the ChatGPT subscription, then Anthropic, then OpenAI (the user's order). Keyless API connections stay listed and are skipped, so a new install shows where a key goes.
-- 2026-10-30: OpenAI keys use the Responses API through pi-ai's catalog, not Chat Completions: Chat Completions sent no reasoning settings, so GPT-6.1 never reasoned.
 - 2026-10-30: `gpt-6.1-sol` stays the tutor default (stronger; one user waits per reply). `gpt-6.1-terra` is a copy of pi-ai 1.4.0's Sol entry until pi-ai lists it.
 - 2026-10-30: Prompt caching is a per-chat `cacheKey`; on the subscription it decides whether anything is cached. No further token cuts are needed: prompts already carry only the current question or section and capped history.
 
@@ -40,16 +39,4 @@
 - 2026-10-24: Route bodies have no per-route Fastify schemas, only hand checks plus a global field-type hook; validate every new route's body by hand.
 - 2026-10-24: Redirects are refused for API-key endpoints, so an endpoint that redirects (for example http to https) fails instead of being followed.
 
-## Failed approaches
-
-- 2026-10-17: Deleting FTS entries by an UNINDEXED `id` column scanned the whole index and made imports quadratic. *Disproved*; entries are now keyed by rowid.
-- 2026-10-31: Matching only active questions when a removed file returned gave it new, unanswered identities. *Disproved*; reactivation uses the file's last active question IDs.
-- 2026-10-24: A second DOMPurify pass over Mermaid SVG (default options) stripped the `<foreignObject>` labels. *Disproved*; Mermaid strict mode plus the CSP is the defence.
-
 ## Open blockers
-
-## Untried ideas
-
-- 2026-10-24: Close DNS rebinding on API-key requests with an undici `Agent` whose `connect.lookup` refuses link-local addresses; today the host is checked, then resolved again. Small change, needs a test with a fake resolver.
-- 2026-10-24: Upgrade KaTeX to 0.19 to clear GHSA-238p-pmpm-9mq7 (low risk: needs a separate prototype-pollution bug). Moderate cost: rehype-katex, remark-math and the CSS must be rechecked together.
-- 2026-10-31: Index search by heading-based chunks instead of whole records, so large notes and unsegmented Chinese retrieve well. Needs a retrieval evaluation first; moderate cost.
